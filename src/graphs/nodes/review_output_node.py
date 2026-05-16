@@ -7,7 +7,7 @@ from typing import List, Dict, Any
 from langchain_core.runnables import RunnableConfig
 from langgraph.runtime import Runtime
 from coze_coding_utils.runtime_ctx.context import Context
-from coze_coding_dev_sdk import DocumentGenerationClient
+from coze_coding_dev_sdk import DocumentGenerationClient, DOCXConfig
 from graphs.state import ReviewOutputInput, ReviewOutputOutput
 
 
@@ -18,7 +18,7 @@ def review_output_node(
 ) -> ReviewOutputOutput:
     """
     title: 生成人工审核包
-    desc: 生成包含原文、多语言翻译和质检问题的人工审核文档（PDF格式）
+    desc: 生成包含原文、多语言翻译和质检问题的人工审核文档（DOCX格式，支持CJK字体）
     integrations: 文档生成
     """
     ctx = runtime.context
@@ -110,8 +110,9 @@ def review_output_node(
 
     md_content = "\n".join(md_lines)
 
-    # 生成PDF文档
-    client = DocumentGenerationClient()
-    review_url = client.create_pdf_from_markdown(md_content, "translation_review_package")
+    # 使用DOCX格式（支持CJK字体），确保韩语正确渲染
+    docx_config = DOCXConfig(font_name="Noto Sans CJK SC", font_size=11)
+    client = DocumentGenerationClient(docx_config=docx_config)
+    review_url = client.create_docx_from_markdown(md_content, "translation_review_package")
 
     return ReviewOutputOutput(review_package_url=review_url)
