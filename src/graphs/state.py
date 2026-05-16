@@ -24,8 +24,12 @@ class GlobalState(BaseModel):
     cultural_issues: List[dict] = Field(default=[], description="文化适配问题列表")
     terminology_issues: List[dict] = Field(default=[], description="术语一致性问题列表")
     formatted_outputs: dict = Field(default={}, description="格式化后的多语言输出")
-    review_package_url: str = Field(default="", description="人工审核包下载链接")
-    final_package_url: str = Field(default="", description="最终多语言包下载链接")
+    review_package_url: str = Field(default="", description="人工审核包下载链接（PDF）")
+    review_package_docx_url: str = Field(default="", description="人工审核包下载链接（DOCX）")
+    review_package_md_url: str = Field(default="", description="人工审核包下载链接（Markdown）")
+    final_package_url: str = Field(default="", description="最终多语言包下载链接（DOCX）")
+    final_package_pdf_url: str = Field(default="", description="最终多语言包下载链接（PDF）")
+    final_package_md_url: str = Field(default="", description="最终多语言包下载链接（Markdown）")
 
 
 # ============================================================
@@ -45,8 +49,12 @@ class GraphOutput(BaseModel):
     target_langs: List[str] = Field(default=[], description="目标语言列表")
     translations: dict = Field(default={}, description="各语言翻译文件下载链接")
     quality_issues: dict = Field(default={}, description="质检问题统计")
-    review_package_url: str = Field(default="", description="人工审核包下载链接")
-    final_package_url: str = Field(default="", description="最终多语言包下载链接")
+    review_package_url: str = Field(default="", description="人工审核包下载链接（PDF）")
+    review_package_docx_url: str = Field(default="", description="人工审核包下载链接（DOCX）")
+    review_package_md_url: str = Field(default="", description="人工审核包下载链接（Markdown）")
+    final_package_url: str = Field(default="", description="最终多语言包下载链接（DOCX）")
+    final_package_pdf_url: str = Field(default="", description="最终多语言包下载链接（PDF）")
+    final_package_md_url: str = Field(default="", description="最终多语言包下载链接（Markdown）")
 
 
 # ============================================================
@@ -181,6 +189,8 @@ class ReviewOutputInput(BaseModel):
 class ReviewOutputOutput(BaseModel):
     """生成审核包节点输出"""
     review_package_url: str = Field(..., description="人工审核包下载链接（PDF）")
+    review_package_docx_url: str = Field(..., description="人工审核包下载链接（DOCX）")
+    review_package_md_url: str = Field(..., description="人工审核包下载链接（Markdown）")
 
 
 # ============================================================
@@ -195,3 +205,5 @@ class PackageGenInput(BaseModel):
 class PackageGenOutput(BaseModel):
     """生成多语言包节点输出"""
     final_package_url: str = Field(..., description="最终多语言包下载链接（DOCX）")
+    final_package_pdf_url: str = Field(..., description="最终多语言包下载链接（PDF）")
+    final_package_md_url: str = Field(..., description="最终多语言包下载链接（Markdown）")
