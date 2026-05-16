@@ -1,0 +1,70 @@
+"""
+生成多语言包节点 - 生成各语言翻译的最终文档
+"""
+import os
+import json
+from typing import Dict, Any
+from langchain_core.runnables import RunnableConfig
+from langgraph.runtime import Runtime
+from coze_coding_utils.runtime_ctx.context import Context
+from coze_coding_dev_sdk import DocumentGenerationClient
+from graphs.state import PackageGenInput, PackageGenOutput
+
+
+def package_gen_node(
+    state: PackageGenInput,
+    config: RunnableConfig,
+    runtime: Runtime[Context],
+) -> PackageGenOutput:
+    """
+    title: 生成多语言包
+    desc: 将各语言翻译内容生成为独立的DOCX文档，并上传到对象存储
+    integrations: 文档生成
+    """
+    ctx = runtime.context
+
+    source_file_name = "document"
+    if state.source_file and state.source_file.url:
+        source_file_name = os.path.basename(state.source_file.url)
+        # 去掉扩展名
+        name_parts = os.path.splitext(source_file_name)
+        if name_parts:
+            source_file_name = name_parts[0]
+
+    formatted_outputs = state.formatted_outputs
+    client = DocumentGenerationClient()
+
+    # 为每种语言生成独立的DOCX文档
+    lang_names = {
+        "ja": "Japanese",
+        "ko": "Korean",
+        "fr": "French",
+        "de": "German",
+    }
+
+    # 构建一个包含所有语言翻译的综合文档
+    md_lines = [
+        f"# 多语言翻译包 - {source_file_name}",
+        f"",
+        f"---",
+        f"",
+    ]
+
+    for lang_code, lang_name in lang_names.items():
+        translation_text = formatted_outputs.get(lang_code, "")
+        if translation_text:
+            md_lines.extend([
+                f"## {lang_name} ({lang_code})",
+                f"",
+                translation_text,
+                f"",
+                f"---",
+                f"",
+            ])
+
+    md_content = "\n".join(md_lines)
+
+    # 生成DOCX文档
+    final_url = client.create_docx_from_markdown(md_content, f"multilang_package_{source_file_name}")
+
+    return PackageGenOutput(final_package_url=final_url)
