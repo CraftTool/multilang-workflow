@@ -26,7 +26,6 @@ def package_gen_node(
     source_file_name = "document"
     if state.source_file and state.source_file.url:
         source_file_name = os.path.basename(state.source_file.url)
-        # 去掉扩展名
         name_parts = os.path.splitext(source_file_name)
         if name_parts:
             source_file_name = name_parts[0]
@@ -34,37 +33,40 @@ def package_gen_node(
     formatted_outputs = state.formatted_outputs
     client = DocumentGenerationClient()
 
-    # 为每种语言生成独立的DOCX文档
     lang_names = {
-        "ja": "Japanese",
-        "ko": "Korean",
-        "fr": "French",
-        "de": "German",
+        "ja": "日本語 (Japanese)",
+        "ko": "한국어 (Korean)",
+        "fr": "Français (French)",
+        "de": "Deutsch (German)",
     }
 
     # 构建一个包含所有语言翻译的综合文档
+    # 每种语言独立成章，保持原文的Markdown排版
     md_lines = [
         f"# 多语言翻译包 - {source_file_name}",
-        f"",
-        f"---",
-        f"",
+        "",
+        "---",
+        "",
     ]
 
     for lang_code, lang_name in lang_names.items():
         translation_text = formatted_outputs.get(lang_code, "")
         if translation_text:
             md_lines.extend([
-                f"## {lang_name} ({lang_code})",
-                f"",
+                f"## {lang_name}",
+                "",
                 translation_text,
-                f"",
-                f"---",
-                f"",
+                "",
+                "---",
+                "",
             ])
 
     md_content = "\n".join(md_lines)
 
     # 生成DOCX文档
-    final_url = client.create_docx_from_markdown(md_content, f"multilang_package_{source_file_name}")
+    final_url = client.create_docx_from_markdown(
+        md_content,
+        f"multilang_package_{source_file_name}",
+    )
 
     return PackageGenOutput(final_package_url=final_url)

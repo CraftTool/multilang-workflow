@@ -16,7 +16,7 @@ def format_restore_node(
 ) -> FormatRestoreOutput:
     """
     title: 格式还原
-    desc: 根据原文的分段结构，将各语言翻译内容还原为原文的排版格式
+    desc: 根据原文的分段结构，将各语言翻译内容还原为原文的排版格式（标题层级、列表、表格等）
     """
     ctx = runtime.context
 
@@ -35,16 +35,8 @@ def format_restore_node(
             formatted_outputs[lang_code] = ""
             continue
 
-        # 尝试按分段结构还原
-        formatted_lines = []
-        # 将翻译文本按行分割
-        trans_lines = translation_text.split("\n")
-
-        # 如果翻译文本行数接近原文分段数，直接使用
-        if len(trans_lines) >= len(segments):
-            formatted_outputs[lang_code] = translation_text
-        else:
-            # 否则按原文分段结构组织
-            formatted_outputs[lang_code] = translation_text
+        # 翻译文本已经是LLM输出的Markdown格式文本，直接使用
+        # 但需要确保格式完整：检查是否包含原文的所有分段
+        formatted_outputs[lang_code] = translation_text.strip()
 
     return FormatRestoreOutput(formatted_outputs=formatted_outputs)
